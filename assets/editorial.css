@@ -1,0 +1,211 @@
+/* Editorial homepage: introduction, talks, wordmark and publication accents. */
+/* Outlined editorial signature: the two blue dots are independent vector paths. */
+.site-header .editorial-wordmark {
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.625rem;
+  line-height: 1;
+}
+.editorial-wordmark .wordmark-image {
+  display: block;
+  width: 4.91625em;
+  height: auto;
+}
+.home-shell .hero-identity #name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.2em;
+  color: var(--ink);
+}
+.hero-identity .profile-wordmark {
+  display: block;
+  width: 4.91625em;
+  height: auto;
+}
+
+.home-shell .hero-about,
+.home-shell #talks .talk-list {
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-optical-sizing: auto;
+}
+.home-shell #talks .talk-list { --ticket-paper: #f7f6f2; }
+
+/* Book-opening typography. No quotation border. */
+.hero-about { padding-left: 23px; }
+.hero-about .hero-bio {
+  border: 0;
+  padding: 0;
+  font-family: var(--serif);
+  font-size: var(--type-body);
+  line-height: 1.72;
+}
+.hero-research { margin: 29px 0 21px; }
+.hero-about .hero-research h2 {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: .07em;
+}
+.hero-about .hero-research p {
+  font-family: var(--serif);
+  font-size: var(--type-body);
+  line-height: 1.72;
+  text-wrap: pretty;
+}
+.hero-about .about-interests {
+  gap: 13px;
+  margin-top: 14px;
+  padding-left: 28px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--type-body);
+  line-height: 1.72;
+  list-style: lower-roman outside;
+}
+.about-interests li { padding-left: 7px; }
+.about-interests li::marker {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1em;
+  font-style: italic;
+}
+.about-interests strong {
+  font-variant-caps: all-small-caps;
+  letter-spacing: .055em;
+  font-weight: 600;
+}
+.home-shell .hero-research .research-emphasis,
+.home-shell .hero-research .about-interests strong { color: #2e4a8c; }
+.hero-about .hero-contact {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--type-body);
+  line-height: 1.72;
+}
+.hero-contact summary > span { font-style: italic; }
+
+/* Compact programme tickets, using the existing talk titles and dates. */
+.home-shell #talks .talk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.home-shell #talks .talk-card {
+  --ticket-stub: 77px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--ticket-stub) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  min-height: 154px;
+  border: 1px solid var(--ink);
+  overflow: hidden;
+  background: var(--ticket-paper);
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.home-shell #talks .talk-card::before,
+.home-shell #talks .talk-card::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--ticket-stub) - 6px);
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  pointer-events: none;
+}
+.home-shell #talks .talk-card::before { top: -6px; }
+.home-shell #talks .talk-card::after { bottom: -6px; }
+.home-shell #talks .talk-date {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  justify-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: auto;
+  padding: 19px 13px 18px;
+  border-right: 0;
+  background-image: radial-gradient(circle, var(--ink) .8px, transparent 1px);
+  background-position: right top;
+  background-size: 2px 5px;
+  background-repeat: repeat-y;
+  color: var(--ink);
+  text-align: left;
+  font-family: var(--serif);
+  font-style: normal;
+  line-height: 1.2;
+}
+.ticket-month { font-size: .875rem; text-transform: uppercase; letter-spacing: .07em; }
+.ticket-year { font-size: var(--type-section); letter-spacing: -.025em; }
+.home-shell #talks .talk-copy {
+  display: block;
+  grid-column: 2;
+  grid-row: 1;
+  padding: 18px 17px 39px;
+}
+.home-shell #talks .talk-title {
+  display: block;
+  grid-column: auto;
+  grid-row: auto;
+  padding: 0;
+  font-family: var(--serif);
+  font-size: var(--type-title);
+  font-weight: 400;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.home-shell #talks .talk-location {
+  display: block;
+  margin-top: 9px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--type-meta);
+  font-style: italic;
+  line-height: 1.45;
+}
+.home-shell #talks .talk-arrow {
+  position: absolute;
+  right: 15px;
+  bottom: 13px;
+  font-size: var(--type-meta);
+}
+.home-shell #talks .talk-card:hover { border-color: var(--accent); background: #f1f2f4; }
+.home-shell #talks .talk-card:hover .talk-title { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
+.home-shell #talks .talk-card:focus-visible { outline-offset: 4px; }
+
+/* Publication notes share an italic rhythm; only the venue name is bold. */
+.home-shell #papers .paper-venue,
+.home-shell #papers .venue-intro {
+  font-style: italic;
+  font-weight: 400;
+}
+.home-shell #papers .venue-name { font-style: italic; font-weight: 600; }
+.home-shell #papers .paper-venue-feature { align-items: baseline; }
+
+/* A terracotta text accent, without a flag or badge. */
+.home-shell #papers .highlight-group {
+  --spotlight: #a14f38;
+  gap: 6px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .home-shell .hero-about { padding-left: 18px; }
+}
+@media (max-width: 600px) {
+  .home-shell #talks .talk-list { grid-template-columns: 1fr; gap: 16px; }
+  .home-shell #talks .talk-card { min-height: 151px; }
+}
+@media (max-width: 520px) {
+  .hero-about .hero-bio { padding: 0; }
+  .hero-about .hero-research { margin-left: 0; }
+  .hero-about .hero-research h2 { margin-left: 0; }
+  .hero-about .hero-contact { margin-left: 0; }
+}
