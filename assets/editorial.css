@@ -3,7 +3,7 @@
 .site-header .editorial-wordmark {
   display: inline-flex;
   align-items: center;
-  font-size: 1.625rem;
+  font-size: 1.5rem;
   line-height: 1;
 }
 .editorial-wordmark .wordmark-image {
@@ -20,7 +20,7 @@
 }
 .hero-identity .profile-wordmark {
   display: block;
-  width: 4.91625em;
+  width: 5.33963em;
   height: auto;
 }
 
@@ -90,6 +90,7 @@
 .hero-contact summary > span { font-style: italic; }
 
 /* Compact programme tickets, using the existing talk titles and dates. */
+@media (min-width: 701px) {
 .home-shell #talks .talk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .home-shell #talks .talk-card {
   --ticket-stub: 77px;
@@ -178,6 +179,7 @@
 .home-shell #talks .talk-card:hover { border-color: var(--accent); background: #f1f2f4; }
 .home-shell #talks .talk-card:hover .talk-title { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
 .home-shell #talks .talk-card:focus-visible { outline-offset: 4px; }
+}
 
 /* Publication notes share an italic rhythm; only the venue name is bold. */
 .home-shell #papers .paper-venue,
@@ -198,10 +200,23 @@
 
 @media (max-width: 700px) {
   .home-shell .hero-about { padding-left: 18px; }
-}
-@media (max-width: 600px) {
-  .home-shell #talks .talk-list { grid-template-columns: 1fr; gap: 16px; }
-  .home-shell #talks .talk-card { min-height: 151px; }
+  /* Restore the plain list on mobile; desktop tickets remain unchanged. */
+  .home-shell #talks .talk-list { grid-template-columns: 1fr; gap: 28px; }
+  .home-shell #talks .talk-card { grid-template-columns: minmax(0, 1fr) max-content; gap: 4px 12px; }
+  .home-shell #talks .talk-copy { display: contents; }
+  .home-shell #talks .talk-title { grid-column: 1 / -1; grid-row: 1; padding-right: 24px; }
+  .home-shell #talks .talk-location { grid-column: 1; grid-row: 2; min-width: 0; }
+  .home-shell #talks .talk-date {
+    grid-column: 2;
+    grid-row: 2;
+    display: inline-flex;
+    gap: .25em;
+    align-self: end;
+    justify-self: end;
+    width: auto;
+    line-height: 1.5;
+  }
+  .home-shell #talks .talk-arrow { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; }
 }
 @media (max-width: 520px) {
   .hero-about .hero-bio { padding: 0; }
