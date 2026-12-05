@@ -1,66 +1,152 @@
-/* Mouse previews are temporary; native clicks and keyboard disclosures remain available. */
+/* Temporary hover previews share the whole Papers region; deliberate clicks pin them. */
 (() => {
+  const section = document.querySelector('.home-shell #papers');
+  if (!section) return;
   const hoverMedia = window.matchMedia('(hover: hover) and (pointer: fine)');
-  document.querySelectorAll('.home-shell #papers .paper').forEach((paper) => {
-    const details = paper.querySelector('.paper-summary');
-    if (!details) return;
-    let inside = false;
-    let openedByHover = false;
-    let enterTimer;
-    let leaveTimer;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const previews = [];
+  let insideSection = false;
+  let leaveTimer;
 
-    const clearTimers = () => {
-      window.clearTimeout(enterTimer);
-      window.clearTimeout(leaveTimer);
+  section.querySelectorAll('.paper').forEach((paper) => {
+    const details = paper.querySelector('.paper-summary');
+    const summary = details && details.querySelector('summary');
+    if (!summary) return;
+    const content = document.createElement('div');
+    content.className = 'paper-summary-content';
+    Array.from(details.children).forEach((child) => {
+      if (child !== summary) content.append(child);
+    });
+    details.append(content);
+    let expanded = details.open;
+    let openedByHover = false;
+    let closingOnLeave = false;
+    let insidePaper = false;
+    let enterTimer;
+    let animation;
+
+    const finish = () => {
+      animation = null;
+      details.open = expanded;
+      content.style.height = '';
+      content.style.overflow = '';
+      if (!expanded) {
+        openedByHover = false;
+        closingOnLeave = false;
+      }
     };
+    const setExpanded = (open) => {
+      if (expanded === open) return;
+      const from = details.open ? content.getBoundingClientRect().height : 0;
+      if (animation) {
+        animation.onfinish = null;
+        animation.cancel();
+        animation = null;
+      }
+      expanded = open;
+      details.dataset.expanded = String(open);
+      summary.setAttribute('aria-expanded', String(open));
+      if (open) details.open = true;
+      content.style.height = '';
+      content.style.overflow = '';
+      if (reducedMotion.matches || typeof content.animate !== 'function') {
+        finish();
+        return;
+      }
+      const to = open ? content.getBoundingClientRect().height : 0;
+      if (Math.abs(from - to) < 1) {
+        finish();
+        return;
+      }
+      content.style.overflow = 'hidden';
+      animation = content.animate(
+        [{ height: from + 'px' }, { height: to + 'px' }],
+        { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+      );
+      animation.onfinish = finish;
+    };
+    const cancelEnter = () => window.clearTimeout(enterTimer);
     const restore = () => {
-      if (!openedByHover) return;
-      // Do not hide controls from someone navigating the preview with a keyboard.
-      if (paper.querySelector(':focus-visible')) return;
-      details.open = false;
-      openedByHover = false;
+      if (!openedByHover || paper.querySelector(':focus-visible')) return;
+      closingOnLeave = true;
+      setExpanded(false);
     };
+    previews.push({
+      cancelEnter,
+      restore,
+      returnToSection: () => {
+        if (closingOnLeave) {
+          closingOnLeave = false;
+          setExpanded(true);
+        }
+      },
+      finishMotion: () => { if (animation) animation.finish(); }
+    });
+
     paper.addEventListener('pointerenter', (event) => {
       if (!hoverMedia.matches || event.pointerType === 'touch') return;
-      inside = true;
-      clearTimers();
+      insidePaper = true;
+      cancelEnter();
       enterTimer = window.setTimeout(() => {
-        if (!inside || !hoverMedia.matches || details.open) return;
+        if (!insideSection || !insidePaper || !hoverMedia.matches || expanded) return;
         openedByHover = true;
-        details.open = true;
+        closingOnLeave = false;
+        setExpanded(true);
       }, 350);
     });
     paper.addEventListener('pointerleave', (event) => {
       if (event.pointerType === 'touch') return;
-      inside = false;
-      clearTimers();
-      leaveTimer = window.setTimeout(restore, 400);
+      insidePaper = false;
+      cancelEnter();
+      // Moving to another paper or into the section's whitespace keeps this preview open.
     });
-    const summary = paper.querySelector('.paper-summary > summary');
-    if (summary) summary.addEventListener('click', (event) => {
-      clearTimers();
-      // A deliberate click keeps a hover preview open; the next click closes it natively.
-      if (openedByHover && details.open) {
-        event.preventDefault();
+    summary.addEventListener('click', (event) => {
+      event.preventDefault();
+      cancelEnter();
+      if (openedByHover && expanded) {
         openedByHover = false;
+        closingOnLeave = false;
+        return;
       }
-    });
-    paper.addEventListener('focusout', () => {
-      if (!inside) {
-        window.clearTimeout(leaveTimer);
-        leaveTimer = window.setTimeout(restore, 0);
-      }
+      openedByHover = false;
+      closingOnLeave = false;
+      setExpanded(!expanded);
     });
     paper.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !openedByHover) return;
-      clearTimers();
-      details.open = false;
-      openedByHover = false;
+      cancelEnter();
+      closingOnLeave = false;
+      setExpanded(false);
     });
-    hoverMedia.addEventListener('change', () => {
-      clearTimers();
-      inside = false;
-      restore();
-    });
+  });
+
+  const scheduleRestore = () => {
+    window.clearTimeout(leaveTimer);
+    leaveTimer = window.setTimeout(() => {
+      if (!insideSection) previews.forEach((preview) => preview.restore());
+    }, 400);
+  };
+  section.addEventListener('pointerenter', (event) => {
+    if (!hoverMedia.matches || event.pointerType === 'touch') return;
+    insideSection = true;
+    window.clearTimeout(leaveTimer);
+    previews.forEach((preview) => preview.returnToSection());
+  });
+  section.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'touch') return;
+    insideSection = false;
+    previews.forEach((preview) => preview.cancelEnter());
+    scheduleRestore();
+  });
+  section.addEventListener('focusout', () => {
+    if (!insideSection) scheduleRestore();
+  });
+  hoverMedia.addEventListener('change', () => {
+    window.clearTimeout(leaveTimer);
+    insideSection = false;
+    previews.forEach((preview) => { preview.cancelEnter(); preview.restore(); });
+  });
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) previews.forEach((preview) => preview.finishMotion());
   });
 })();

@@ -44,3 +44,12 @@
   transform: rotate(45deg);
 }
 .paper-explainer[open] > summary::after { transform: rotate(225deg); }
+
+/* Keep the disclosure arrow outside the clipped height animation. */
+.home-shell .paper-summary-content { display: flow-root; }
+.home-shell .paper-summary[data-expanded="false"] summary::after {
+  transform: translateY(-3px) rotate(45deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-shell .paper-summary summary::after { transition: none; }
+}
