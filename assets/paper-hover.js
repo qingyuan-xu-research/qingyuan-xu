@@ -28,13 +28,22 @@
         if (!inside || !hoverMedia.matches || details.open) return;
         openedByHover = true;
         details.open = true;
-      }, 140);
+      }, 350);
     });
     paper.addEventListener('pointerleave', (event) => {
       if (event.pointerType === 'touch') return;
       inside = false;
       clearTimers();
-      leaveTimer = window.setTimeout(restore, 120);
+      leaveTimer = window.setTimeout(restore, 400);
+    });
+    const summary = paper.querySelector('.paper-summary > summary');
+    if (summary) summary.addEventListener('click', (event) => {
+      clearTimers();
+      // A deliberate click keeps a hover preview open; the next click closes it natively.
+      if (openedByHover && details.open) {
+        event.preventDefault();
+        openedByHover = false;
+      }
     });
     paper.addEventListener('focusout', () => {
       if (!inside) {
